@@ -1,0 +1,67 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": []
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "code",
+      "source": [
+        "import pandas as pd\n",
+        "\n",
+        "# 1. डेटा लोड करें\n",
+        "fgi = pd.read_csv('fear_greed_index.csv')\n",
+        "hd = pd.read_csv('historical_data.csv')\n",
+        "\n",
+        "# 2. डेट को सही फॉर्मेट में बदलें\n",
+        "fgi['date'] = pd.to_datetime(fgi['date'], format='mixed').dt.date\n",
+        "hd['date_parsed'] = pd.to_datetime(hd['Timestamp IST'], format='mixed').dt.date\n",
+        "\n",
+        "# 3. डेटा को मर्ज करें\n",
+        "merged_df = pd.merge(hd, fgi, left_on='date_parsed', right_on='date', how='inner')\n",
+        "\n",
+        "# 4. एनालिसिस (हमने 'sentiment' को बदलकर 'classification' कर दिया है)\n",
+        "# साथ ही PnL का नाम भी 'Closed PnL' कर दिया है जो आपकी फाइल में है\n",
+        "analysis = merged_df.groupby('classification').agg({\n",
+        "    'Closed PnL': ['count', 'sum', 'mean']\n",
+        "    })\n",
+        "\n",
+        "print(analysis)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "mg3ME_VHI1D1",
+        "outputId": "d00738e1-bc34-4d89-9d21-dd5a1a4a8b44"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "               Closed PnL                           \n",
+            "                    count           sum         mean\n",
+            "classification                                      \n",
+            "Extreme Fear          139  1.477353e+05  1062.843637\n",
+            "Extreme Greed        1968  1.830865e+04     9.303174\n",
+            "Fear                 7648  1.742238e+06   227.803064\n",
+            "Greed                6973  5.090842e+05    73.007913\n",
+            "Neutral              3064  4.379470e+05   142.933109\n"
+          ]
+        }
+      ]
+    }
+  ]
+}
